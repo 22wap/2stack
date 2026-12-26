@@ -31,6 +31,7 @@ Travaille hors du dépôt. Le départ (`index.html`) se rend tel quel : garde sa
 - **Le temps de lire** : un titre reste au moins 1,5 s une fois posé.
 - **Les plans se raccordent** : un élément du plan devient le suivant. Pas de fondu au noir.
 - **Accélère** une répétition (six tampons : 0,7 s, 0,5 s, puis 0,3 s), puis laisse respirer.
+- **Vertical (réseaux)** : 1080 × 1920 dans `data-width`, `data-height`, `#root` et la balise `viewport`. Recompose les plans, ne recadre pas : titre en haut, produit dessous. Tout ce qui se lit tient entre 288 et 1248 px de haut, 120 et 888 px de large (780 sous 840 px de haut) : le reste est couvert par TikTok, Reels ou Shorts. `check` le signale (`outside_safe_zone`).
 - **Tout est déterministe** : ni hasard, ni date, ni réseau, ni transition CSS.
 - **Sons** dans `assets/sfx/`, posés sur l'image exacte. Vérifie où tombe l'attaque du fichier et décale `data-media-start`. Peu, et jamais deux fois le même effet voyant.
 

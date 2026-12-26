@@ -42,8 +42,10 @@ const seconds = (file: string) => Number(run(["ffprobe", "-v", "error", "-show_e
 function planche(film: string, from = 0, to = seconds(film), count = 24): string {
   const sheet = join(tmpdir(), `planche-${basename(film, ".mp4")}-${from}-${to.toFixed(1)}.jpg`);
   const step = (to - from) / count;
+  const [w, h] = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", film]).trim().split(",").map(Number);
+  const columns = h > w ? 8 : 4;
   run(["ffmpeg", "-v", "error", "-y", "-ss", String(from), "-t", String(to - from), "-copyts", "-i", film, "-vf",
-    `fps=${1 / step}:start_time=${from},scale=480:-2,drawtext=text='%{pts\\:hms}':x=8:y=8:fontsize=16:fontcolor=white:box=1:boxcolor=black@0.6,tile=4x${Math.ceil(count / 4)}:padding=6:color=gray`, "-frames:v", "1", sheet]);
+    `fps=${1 / step}:start_time=${from},scale=${1920 / columns}:-2,drawtext=text='%{pts\\:hms}':x=8:y=8:fontsize=16:fontcolor=white:box=1:boxcolor=black@0.6,tile=${columns}x${Math.ceil(count / columns)}:padding=6:color=gray`, "-frames:v", "1", sheet]);
   return sheet;
 }
 

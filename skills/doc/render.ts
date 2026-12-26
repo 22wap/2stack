@@ -118,16 +118,18 @@ const french = (s: string) =>
   s.replace(/(<(?:pre|code|svg|style)[\s\S]*?<\/(?:pre|code|svg|style)>|<[^>]+>)|([^<]+)/g, (_, tag, txt) =>
     tag ?? txt.replace(/(?<=\p{L})(?:'|&#39;|&#x27;)(?=[\p{L}\d«])/gu, "’").replace(/ ([:;?!»%€])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/(\d) (?=\d{3}\b)/g, "$1\u202f"));
 
-const svg = (file: string) => readFileSync(join(themeDir, file), "utf8").replace(/<\?xml[^>]*>/, "");
+// Un thème en marque blanche n'a ni logo, ni motif, ni nom.
+const svg = (file: string) => existsSync(join(themeDir, file)) ? readFileSync(join(themeDir, file), "utf8").replace(/<\?xml[^>]*>/, "") : "";
 const logo = svg("logo.svg");
 const mark = svg("mark.svg"); // grand motif en fond de couverture
 const facts = Object.entries(meta.facts ?? {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inline(v)}</dd></div>`).join("");
-const head = `<div class="cover__mark" aria-hidden="true">${mark}</div><div class="logo">${logo}</div>
+const signature = [theme.name, meta.short ?? meta.title].filter(Boolean).join(" · ");
+const head = `${mark && `<div class="cover__mark" aria-hidden="true">${mark}</div>`}${logo && `<div class="logo">${logo}</div>`}
   <div class="cover__main">${meta.type ? `<p class="cover__type">${esc(meta.type)}</p>` : ""}<h1>${inline(meta.title)}</h1>
   ${meta.lead ? `<p class="lead">${inline(meta.lead)}</p>` : ""}</div>${facts ? `<dl class="facts">${facts}</dl>` : ""}`;
 // Une diapo par ##, une diapo de partie par #.
 const slides = () => {
-  const foot = (i: number) => `<div class="slide__foot"><span>${esc(theme.name)} · ${esc(meta.short ?? meta.title)}</span><span>${i + 1}</span></div>`;
+  const foot = (i: number) => `<div class="slide__foot"><span>${esc(signature)}</span><span>${i + 1}</span></div>`;
   const parts = html.split(/(?=<h[12]>)/).filter((p) => p.trim());
   if (!/^<h[12]>/.test(parts[0]?.trim() ?? "")) throw new Error("Présentation : le contenu doit commencer par un titre ## ou #");
   return `<div class="stage"><section class="slide slide--titre on">${head}</section>${parts.map((part, i) => {
@@ -143,7 +145,7 @@ const page = (pages: Record<string, number>) => {
     .map((t) => `<li><a href="#${t.id}">${t.n}<span class="toc__title">${t.title}</span><span class="toc__page">${pages[t.id] ?? "0"}</span></a></li>`).join("")}</ol></nav>`;
   const summary = meta.summary ? `<section class="summary">${badges(Bun.markdown.html(meta.summary))}</section>` : "";
   const font = (f: any) => `@font-face{font-family:"${f.family}";font-weight:${f.weight};src:url(${pathToFileURL(join(fontsDir, f.file))}) format("woff2")}`;
-  const footer = `${theme.name} · ${meta.short ?? meta.title}`.replace(/["\\]/g, "");
+  const footer = signature.replace(/["\\]/g, "");
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(meta.title)}</title><style>
 ${theme.fonts.map(font).join("\n")}
 ${readFileSync(join(import.meta.dir, "base.css"), "utf8")}

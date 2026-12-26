@@ -3,7 +3,7 @@ name: doc
 description: >-
   Produire un document PDF ou une présentation propre et professionnelle : note, spec, rapport,
   compte rendu, étude, slides, deck, pitch. À utiliser dès que l'utilisateur demande un PDF, un
-  document à envoyer ou imprimer, ou des slides. Thèmes : Eduvia, Qumul, Studio 4S, Arthur (perso). Pas pour les documents
+  document à envoyer ou imprimer, ou des slides. Thèmes : Eduvia, Qumul, Studio 4S, et une marque blanche. Pas pour les documents
   officiels générés par une application (factures, attestations), ni pour un simple message.
 ---
 
@@ -16,9 +16,9 @@ Tu écris du Markdown, `render.ts` fait la mise en page : un PDF, ou une présen
 | `eduvia` | Eduvia : produit, équipe, CFA |
 | `qumul` | Qumul : commerçants, villes, équipe |
 | `studio4s` | La société Studio 4S et ses projets sans marque propre |
-| `arthur` | Documents personnels d'Arthur |
+| `neutre` | Tout le reste, en marque blanche : ni logo, ni nom |
 
-Le projet donne le thème. S'il n'en a pas (NS. CAPITAL, par exemple), prends `arthur` et dis-le.
+Le projet donne le thème. Pas de marque évidente, ou l'utilisateur ne veut pas en engager une : `neutre`, et rien dans le texte ne nomme une marque.
 
 ## 1. Le fond d'abord
 
@@ -111,6 +111,6 @@ Copie le thème le plus proche dans `themes/` et reprends la charte de la marque
 
 - `theme.yml` : nom, polices (dans `fonts/`), couleurs des graphiques, une seule vive.
 - `theme.css` : couleurs, taille du logo, place du motif de couverture.
-- `logo.svg`, `mark.svg` (grand motif pâle de la couverture), `diagram.d2`.
+- `diagram.d2`, et `logo.svg`, `mark.svg` (grand motif pâle de la couverture) si la marque en a.
 
 La mise en page reste dans `base.css`. Ajoute `examples/<thème>.md`, avec des données inventées, et regarde son rendu ainsi que celui de `slides.md` dans ce thème.

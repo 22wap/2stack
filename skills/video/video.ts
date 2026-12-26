@@ -18,8 +18,14 @@ if (!cmd || !target) {
   process.exit(2);
 }
 
+// HyperFrames ne cherche pas le Chrome de Playwright, souvent le seul présent sur un serveur.
+const chrome = [process.env.CHROME, Bun.which("google-chrome-stable"), Bun.which("google-chrome"), Bun.which("chromium"),
+  ...new Bun.Glob(".cache/ms-playwright/chromium-*/chrome-linux*/chrome").scanSync({ cwd: process.env.HOME!, absolute: true, dot: true })]
+  .find((p) => p && existsSync(p));
+if (!chrome) throw new Error("Chrome introuvable : définis CHROME");
+
 const run = (args: string[], cwd = process.cwd()) => {
-  const p = Bun.spawnSync(args, { cwd, stdout: "pipe", stderr: "pipe", env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1", HYPERFRAMES_NO_WARM_CHECK: "1" } });
+  const p = Bun.spawnSync(args, { cwd, stdout: "pipe", stderr: "pipe", env: { ...process.env, HYPERFRAMES_BROWSER_PATH: chrome, HYPERFRAMES_NO_TELEMETRY: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1", HYPERFRAMES_NO_WARM_CHECK: "1" } });
   const text = p.stdout.toString() + p.stderr.toString();
   if (p.exitCode !== 0) throw new Error(`${basename(args[0])} ${args[1] ?? ""} : ${text.slice(-12000)}`);
   return text;
@@ -56,11 +62,15 @@ if (cmd === "new") {
   });
   const css = readFileSync(join(from, "theme.css"), "utf8").match(/:root \{[\s\S]*?\n\}/)![0];
   writeFileSync(join(target, "theme.css"), `${faces.join("\n")}\n${css}\n`);
-  for (const f of ["logo.svg", "mark.svg"]) copyFileSync(join(from, f), join(assets, f));
+  const svgs = ["logo.svg", "mark.svg"].filter((f) => existsSync(join(from, f)));
+  for (const f of svgs) copyFileSync(join(from, f), join(assets, f));
   copyFileSync(join(deps, "node_modules/gsap/dist/gsap.min.js"), join(assets, "gsap.min.js"));
   cpSync(join(deps, "node_modules/hyperframes/dist/skills/media-use/audio/assets/sfx"), join(assets, "sfx"), { recursive: true });
-  writeFileSync(join(target, "index.html"), readFileSync(join(import.meta.dir, "starter.html"), "utf8").replaceAll("{{marque}}", spec.name));
-  console.log(`${target} prêt (${spec.name}) : écris index.html, puis check et render`);
+  let html = readFileSync(join(import.meta.dir, "starter.html"), "utf8").replaceAll("{{marque}}", spec.name || "Teaser");
+  // Marque blanche : la signature seule, au centre.
+  if (!svgs.includes("logo.svg")) html = html.split("\n").filter((l) => !/#logo|id="logo"/.test(l)).join("\n").replace("top: 660px; text-align: center; font-size: 58px", "top: 480px; text-align: center; font-size: 96px");
+  writeFileSync(join(target, "index.html"), html);
+  console.log(`${target} prêt (${spec.name || "marque blanche"}) : écris index.html, puis check et render`);
 } else if (cmd === "check") {
   install();
   // Le rapport de hyperframes, sans son journal ; code 1 s'il reste une erreur.

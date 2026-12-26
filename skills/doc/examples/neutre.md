@@ -1,7 +1,7 @@
 ---
 # Exemple, données inventées.
-theme: arthur
-type: Étude personnelle
+theme: neutre
+type: Étude
 title: Changer d'ordinateur, ou pas encore
 short: Choix d'un ordinateur
 lead: La machine actuelle tient encore un an. Seule la mémoire est à changer.

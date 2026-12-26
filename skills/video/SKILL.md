@@ -2,7 +2,7 @@
 name: video
 description: >-
   Produire un teaser ou une courte vidéo animée aux couleurs d'une marque (Eduvia, Qumul,
-  Studio 4S, Arthur) : lancement, annonce de fonctionnalité, vidéo pour les réseaux. À utiliser dès
+  Studio 4S) ou en marque blanche : lancement, annonce de fonctionnalité, vidéo pour les réseaux. À utiliser dès
   que l'utilisateur demande un teaser, un trailer, une vidéo ou du motion design. Pas pour un tuto
   d'écran Eduvia (`tools/motion` dans son dépôt), ni pour une animation d'interface.
 ---
@@ -21,7 +21,7 @@ HTML animé avec GSAP, filmé image par image par HyperFrames. `video.ts` prépa
 ## 2. Écrire
 
 ```bash
-~/.claude/skills/video/video.ts new <dossier> <eduvia|qumul|studio4s|arthur>
+~/.claude/skills/video/video.ts new <dossier> <eduvia|qumul|studio4s|neutre>
 ```
 
 Travaille hors du dépôt. Le départ (`index.html`) se rend tel quel : garde sa structure, remplace ses plans. Une `section.clip` par plan, avec `data-start` et `data-duration` ; une seule timeline GSAP en pause, dans `window.__timelines["main"]`.
@@ -33,8 +33,6 @@ Travaille hors du dépôt. Le départ (`index.html`) se rend tel quel : garde sa
 - **Accélère** une répétition (six tampons : 0,7 s, 0,5 s, puis 0,3 s), puis laisse respirer.
 - **Tout est déterministe** : ni hasard, ni date, ni réseau, ni transition CSS.
 - **Sons** dans `assets/sfx/`, posés sur l'image exacte. Vérifie où tombe l'attaque du fichier et décale `data-media-start`. Peu, et jamais deux fois le même effet voyant.
-
-Exemple complet : `~/2brain/projects/fidelite/teaser-qumul/index.html` (carte, caméra, raccord dans le logo).
 
 ## 3. Contrôler, regarder
 
